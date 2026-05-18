@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f0f7f0;
+    color: #333;
+    padding: 24px;
+    max-width: 720px;
+    margin: auto;
+  }
+
+  h1 { text-align: center; font-size: 1.6em; color: #2d6a2d; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: #888; font-size: 0.9em; margin-bottom: 24px; }
+
+  /* START SCREEN */
+  .start-screen {
+    text-align: center;
+    background: white;
+    border-radius: 18px;
+    padding: 44px 32px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.09);
+  }
+  .start-screen .big-emoji { font-size: 4.5em; margin-bottom: 16px; }
+  .start-screen h2 {
+    font-size: 1.7em;
+    color: #2d6a2d;
+    margin-bottom: 10px;
+  }
+  .start-screen p {
+    color: #666;
+    font-size: 1em;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .start-btn {
+    padding: 15px 40px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #57c97a, #2d6a2d);
+    color: white;
+    font-size: 1.15em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    box-shadow: 0 4px 12px rgba(45,106,45,0.3);
+  }
+  .start-btn:hover { opacity: 0.88; }
+  .start-info {
+    margin-top: 20px;
+    font-size: 0.85em;
+    color: #aaa;
+  }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: #d8ecd8;
+    border-radius: 20px;
+    height: 12px;
+    margin-bottom: 18px;
+    overflow: hidden;
+    display: none;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #57c97a, #2d6a2d);
+    transition: width 0.4s;
+  }
+  .progress-label {
+    text-align: center;
+    font-size: 0.85em;
+    color: #888;
+    margin-bottom: 18px;
+    display: none;
+  }
+
+  /* CARD */
+  .card {
+    background: white;
+    border-radius: 18px;
+    padding: 26px 28px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.09);
+    margin-bottom: 20px;
+    display: none;
+  }
+  .question-num {
+    font-size: 0.8em;
+    font-weight: bold;
+    color: #bbb;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 1.15em;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 20px;
+    line-height: 1.45;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: #f5f5f5;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 1em;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    color: #333;
+  }
+  .option-btn:hover:not(:disabled) { background: #eaf6ea; border-color: #57c97a; }
+  .option-btn.correct { background: #e8f5e9; border-color: #57c97a; color: #2e7d32; font-weight: bold; }
+  .option-btn.wrong { background: #ffebee; border-color: #ef9a9a; color: #c62828; }
+  .option-btn:disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.97em;
+    font-weight: bold;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #e8f5e9; color: #2e7d32; }
+  .feedback.wrong { background: #ffebee; color: #c62828; }
+
+  .next-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    background: #2d6a2d;
+    color: white;
+    font-size: 1.05em;
+    font-weight: bold;
+    cursor: pointer;
+    display: none;
+    transition: background 0.2s;
+  }
+  .next-btn:hover { background: #245724; }
+  .next-btn.show { display: block; }
+
+  /* RESULTS */
+  .results {
+    text-align: center;
+    background: white;
+    border-radius: 18px;
+    padding: 36px 28px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.09);
+    display: none;
+  }
+  .results.show { display: block; }
+  .results .big-emoji { font-size: 4em; margin-bottom: 12px; }
+  .results h2 { font-size: 1.6em; color: #2d6a2d; margin-bottom: 8px; }
+  .results .score { font-size: 2.5em; font-weight: bold; color: #333; margin: 12px 0; }
+  .results p { color: #666; margin-bottom: 20px; font-size: 1em; }
+  .restart-btn {
+    padding: 13px 30px;
+    border-radius: 12px;
+    border: none;
+    background: #2d6a2d;
+    color: white;
+    font-size: 1.05em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .restart-btn:hover { background: #245724; }
+</style>
+</head>
+<body>
+
+<h1>🌿 Quiz — Biodiversidade</h1>
+<p class="subtitle">O que aprendeste hoje?</p>
+
+<!-- START SCREEN -->
+<div class="start-screen" id="startScreen">
+  <div class="big-emoji">🦊</div>
+  <h2>Estás pronto para o desafio?</h2>
+  <p>Vais responder a <strong>5 perguntas</strong> sobre o que descobriste hoje — a curta-metragem, a biodiversidade, Bordalo II e o Dia Internacional da Biodiversidade.</p>
+  <button class="start-btn" onclick="startQuiz()">Começar o quiz 🚀</button>
+  <div class="start-info">5 perguntas · resposta imediata</div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+<div class="progress-label" id="progressLabel">Pergunta 1 de 5</div>
+
+<!-- QUIZ CARD -->
+<div class="card" id="quizCard">
+  <div class="question-num" id="questionNum"></div>
+  <div class="question-text" id="questionText"></div>
+  <div id="answerArea"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Próxima pergunta ➡️</button>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+  <div class="big-emoji" id="resultsEmoji">🎉</div>
+  <h2>Terminaste!</h2>
+  <div class="score" id="scoreText"></div>
+  <p id="resultsMsg"></p>
+  <button class="restart-btn" onclick="restart()">🔄 Tentar outra vez</button>
+</div>
+
+<script>
+const questions = [
+  {
+    type: "mc",
+    topic: "🎬 Curta-metragem",
+    q: "A curta-metragem Hybrids mostra-nos que:",
+    options: [
+      "Os animais conseguem viver felizes mesmo com o lixo à sua volta",
+      "A poluição está a transformar e a ameaçar os animais e os seus habitats",
+      "O lixo no oceano não tem consequências para os seres vivos",
+      "Os animais adaptam-se facilmente a qualquer ambiente"
+    ],
+    correct: 1
+  },
+  {
+    type: "mc",
+    topic: "🌿 Biodiversidade",
+    q: "O que é a biodiversidade?",
+    options: [
+      "A variedade de seres vivos na Terra",
+      "A quantidade de lixo nos oceanos",
+      "O número de espécies extintas",
+      "A poluição do ar"
+    ],
+    correct: 0
+  },
+  {
+    type: "mc",
+    topic: "🌿 Biodiversidade",
+    q: "De que forma o lixo ameaça os seres vivos?",
+    options: [
+      "Ajuda-os a crescer",
+      "Não tem qualquer efeito",
+      "Contamina o seu habitat e alimentação",
+      "Torna-os mais fortes"
+    ],
+    correct: 2
+  },
+  {
+    type: "mc",
+    topic: "🎨 Bordalo II",
+    q: "Bordalo II usa o lixo para:",
+    options: [
+      "Vender e ganhar dinheiro",
+      "Alertar para a destruição da natureza através da arte",
+      "Decorar a sua casa",
+      "Criar brinquedos para crianças"
+    ],
+    correct: 1
+  },
+  {
+    type: "mc",
+    topic: "📅 Dia Internacional",
+    q: "O Dia Internacional da Biodiversidade celebra-se a:",
+    options: [
+      "22 de abril",
+      "22 de maio",
+      "5 de junho",
+      "1 de março"
+    ],
+    correct: 1
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function startQuiz() {
+  document.getElementById('startScreen').style.display = 'none';
+  document.querySelector('.progress-bar-wrap').style.display = 'block';
+  document.querySelector('.progress-label').style.display = 'block';
+  document.getElementById('quizCard').style.display = 'block';
+  renderQuestion();
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('startScreen').style.display = 'block';
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  answered = false;
+
+  const total = questions.length;
+  document.getElementById('progressBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('progressLabel').textContent = `Pergunta ${current + 1} de ${total}`;
+  document.getElementById('questionNum').textContent = q.topic;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').className = 'next-btn';
+
+  const area = document.getElementById('answerArea');
+  area.innerHTML = '';
+
+  const div = document.createElement('div');
+  div.className = 'options';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectMC(i, q.correct, div);
+    div.appendChild(btn);
+  });
+  area.appendChild(div);
+}
+
+function showFeedback(correct, explanation) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+  fb.textContent = correct ? '🎉 Muito bem! ' + (explanation || '') : '❌ Não foi desta vez. ' + (explanation || '');
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = 'next-btn show';
+  nextBtn.textContent = current === questions.length - 1 ? 'Ver resultado 🏁' : 'Próxima pergunta ➡️';
+  answered = true;
+  if (correct) score++;
+}
+
+function selectMC(i, correct, div) {
+  if (answered) return;
+  const btns = div.querySelectorAll('.option-btn');
+  btns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === correct) b.classList.add('correct');
+    if (idx === i && i !== correct) b.classList.add('wrong');
+  });
+  const isCorrect = i === correct;
+  showFeedback(isCorrect, isCorrect ? '' : `A resposta certa era: "${div.querySelectorAll('.option-btn')[correct].textContent}"`);
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.querySelector('.progress-bar-wrap').style.display = 'none';
+  document.querySelector('.progress-label').style.display = 'none';
+  const results = document.getElementById('results');
+  results.classList.add('show');
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('scoreText').textContent = `${score} / ${total}`;
+
+  let emoji, msg;
+  if (pct === 100) { emoji = '🏆'; msg = 'Incrível! Aprendeste tudo sobre biodiversidade!'; }
+  else if (pct >= 80) { emoji = '🌟'; msg = 'Muito bem! Ficaste quase com tudo!'; }
+  else if (pct >= 60) { emoji = '😊'; msg = 'Bom esforço! Relembra o que aprendeste e tenta outra vez.'; }
+  else { emoji = '💪'; msg = 'Não desistas! A natureza precisa de ti. Tenta outra vez!'; }
+
+  document.getElementById('resultsEmoji').textContent = emoji;
+  document.getElementById('resultsMsg').textContent = msg;
+}
+</script>
+</body>
+</html>
